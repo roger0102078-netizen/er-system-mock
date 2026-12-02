@@ -1209,7 +1209,7 @@ function renderDetail(){
     <span class="nm">${p.name}</span><span>${p.sex}/${p.age}歲</span>
     <span><span class="k">流水號</span>${p.id}</span><span><span class="k">病歷號</span>${p.mrn||''}</span>
     <span><span class="k">到院</span>${new Date(p.arrive).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})}</span>
-    <span><span class="k">區域</span><select id="zSel">${ZONES.map(z=>`<option value="${z.k}" ${z.k===p.zone?'selected':''}>${z.name}</option>`).join('')}</select></span>
+    <span><span class="k">區域</span><select id="zSel">${ZONES.map(z=>`<option value="${z.k}" ${z.k===p.zone?'selected':''} title="${z.name}">${z.name.split('｜')[0].replace(/\s+/g,'')}</option>`).join('')}</select></span>
     <span><span class="k">床號</span><input id="bedIn" value="${p.bed}" size="5" style="border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--panel)"></span>
     <span><span class="k">主訴</span>${p.cc}</span>
     <span><span class="k">主責醫師</span><b>${p.doc}</b></span><span id="dAlg">${allergyTag(p)}</span>

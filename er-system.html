@@ -4164,12 +4164,11 @@ const Np={
     m.innerHTML=`<div class="ovp"><div class="ovh"><b>專師任務清單</b><span class="lbl">待執行 ${L.length} 筆${z.length?'（'+z.map(k=>zShort(zInfo(k))).join('、')+'）':'（全部區域）'}</span><span class="sp" style="flex:1"></span><button class="btn" data-np="close">✕ 關閉（Esc）</button></div>
      <div class="ovb"><div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;align-items:center"><b>我負責的區域</b>
        <button class="chip ${z.length?'':'on'}" data-np="zall">全部 <span class="n">${A.length}</span></button>${ZONES.map(x=>`<button class="chip ${z.includes(x.k)?'on':''}" data-np="zone" data-z="${x.k}">${zShort(x)} <span class="n">${cnt(x.k)}</span></button>`).join('')}
-       <span class="lbl">可複選，系統會記住</span></div>
-      <div class="ovt" style="max-height:60vh"><table class="emr npt"><thead><tr><th>優先</th><th>床號</th><th>病人</th><th>要做的事</th><th>開立</th><th>已等</th><th>開立醫師</th><th>注意</th><th>狀態</th><th></th></tr></thead><tbody>
+       <span class="lbl">可複選，系統會記住</span><span style="flex:1"></span><label class="lbl">執行者姓名 <input id="npName" value="${esc(lsGet('er-np-name',''))}" placeholder="按完成時記錄" size="10" style="border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--panel);color:inherit"></label></div>
+      <div class="ovt" style="max-height:60vh"><table class="emr npt"><thead><tr><th>優先</th><th>床號</th><th>病人</th><th>要做的事</th><th>開立</th><th>已等</th><th>開立醫師</th><th>注意</th><th></th></tr></thead><tbody>
       ${L.map(({p,o})=>{const w=Math.max(0,Math.round((now-o.ts)/6e4)),i=p.orders.indexOf(o);return `<tr class="${o.pri==='STAT'?'stat':''}"><td><b class="pri-${o.pri}">${esc(o.pri||'')}</b></td><td><b>${esc(p.bed)}</b></td><td class="l"><span class="tri l${p.lvl}">${p.lvl}</span> ${esc(p.name)} <small>${p.sex}/${p.age}</small></td>
         <td class="l"><b>${esc(o.zh||o.name)}</b><small style="display:block;opacity:.7">${esc(o.name)}${o.note?'　備註：'+esc(o.note):''}</small></td><td>${hm(o.ts)}</td><td class="${w>=60?'late':''}">${w>=60?(w/60).toFixed(1)+' 時':w+' 分'}</td><td>${esc(o.by||'')}</td><td class="l">${warn(p)}</td>
-        <td>${o.status==='run'?'<span class="cs ok">執行中</span>':'<span class="cs">待執行</span>'}</td>
-        <td style="white-space:nowrap">${o.status==='wait'?`<button class="btn" data-np="run" data-id="${p.id}" data-i="${i}">開始</button> `:''}<button class="btn primary" data-np="done" data-id="${p.id}" data-i="${i}">完成</button> <button class="btn" data-np="go" data-id="${p.id}">看病人</button></td></tr>`}).join('')||'<tr><td colspan="10" class="lbl" style="padding:18px">目前沒有待執行的專師任務</td></tr>'}
+        <td><button class="btn primary" data-np="done" data-id="${p.id}" data-i="${i}">完成</button></td></tr>`}).join('')||'<tr><td colspan="9" class="lbl" style="padding:18px">目前沒有待執行的專師任務</td></tr>'}
       </tbody></table></div>
       ${other?`<div class="npo">其他區域還有 <b>${other}</b> 筆專師任務（不在你選的區域）。<button class="btn" data-np="zall">看全部區域</button></div>`:''}
       <div class="lbl" style="margin-top:8px">列入專師任務的醫囑（固定）：${NP_LIST}。STAT 排最上面，其餘依等待時間。病人轉區後任務會跟著到新區域。</div></div></div>`}};
@@ -4182,11 +4181,12 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
     if(a==='go'){Np.close();S.sel=p.id;S.tab='醫囑';S.dmin=false;$('#detail').classList.remove('min');renderList();renderDetail();return}
     const o=p.orders[+t.dataset.i];if(!o)return;
     if(a==='run'){o.status='run';o.runAt=Date.now()}
-    else if(a==='done'){o.status='done';o.doneAt=Date.now();o.doneBy='專科護理師';p.notes.push({t:'【專師執行】'+(o.zh||o.name)+' 已完成',at:nowS()});toast('已完成：'+p.bed+' '+p.name+'　'+(o.zh||o.name))}
+    else if(a==='done'){o.status='done';o.doneAt=Date.now();const who=($('#npName')?$('#npName').value.trim():'')||lsGet('er-np-name','');o.doneBy=who||'專科護理師';p.notes.push({t:'【專師執行】'+(o.zh||o.name)+' 已完成'+(who?'（執行者：'+who+'）':''),at:nowS()});toast('已完成：'+p.bed+' '+p.name+'　'+(o.zh||o.name))}
     save();if(cur()&&cur().id===p.id)renderTab()}
   Np.paint();Np.badge()},true);
 document.addEventListener('keydown',e=>{const m=$('#npModal');if(e.key==='Escape'&&m&&m.style.display==='flex'){e.stopPropagation();Np.close()}},true);
-setTimeout(()=>{Np.seed();Np.badge()},0);setInterval(()=>{Np.badge();Np.paint.call(Np)},5000);
+document.addEventListener('input',e=>{if(e.target.id==='npName')lsSet('er-np-name',e.target.value.trim())});
+setTimeout(()=>{Np.seed();Np.badge()},0);setInterval(()=>{Np.badge();if(document.activeElement&&document.activeElement.id==='npName')return;Np.paint()},5000);
 /* ===== 尚未開放的選單：明確標示，不再「點了沒反應」===== */
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('.menubar .m');if(m){e.stopPropagation();toast('「'+m.textContent.trim()+'」尚未開放（示意）');return}
   const b=e.target.closest&&e.target.closest('.shortbar button');if(b&&/病人重取|切換醫師/.test(b.textContent)){e.stopPropagation();toast('「'+b.textContent.trim()+'」尚未開放（示意）')}

@@ -870,6 +870,7 @@ const ZONES=[
  {k:'A',name:'A 區｜急救區',cap:24},{k:'B',name:'B 區｜重症監視區',cap:24},{k:'C',name:'C 區｜一般內科診療區',cap:24},
  {k:'D',name:'D 區｜外科／創傷區',cap:24},{k:'E',name:'E 區｜骨科／處置區',cap:24},{k:'F',name:'F 區｜隔離／發燒區',cap:10},
  {k:'觀察',name:'觀察區',cap:12},{k:'ICU待床',name:'ICU 待床區',cap:4}];
+const zShort=z=>z.name.split('｜')[0].replace(/ /g,'');
 const zInfo=k=>ZONES.find(z=>z.k===k)||{k,name:k,cap:0};
 const ICD=[
 ['R07.9','胸痛，未特定','Chest pain, unspecified'],['R07.89','其他胸痛','Other chest pain'],
@@ -1209,7 +1210,7 @@ function renderDetail(){
     <span class="nm">${p.name}</span><span>${p.sex}/${p.age}歲</span>
     <span><span class="k">流水號</span>${p.id}</span><span><span class="k">病歷號</span>${p.mrn||''}</span>
     <span><span class="k">到院</span>${new Date(p.arrive).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})}</span>
-    <span><span class="k">區域</span><select id="zSel">${ZONES.map(z=>`<option value="${z.k}" ${z.k===p.zone?'selected':''} title="${z.name}">${z.name.split('｜')[0].replace(/\s+/g,'')}</option>`).join('')}</select></span>
+    <span><span class="k">區域</span><select id="zSel">${ZONES.map(z=>`<option value="${z.k}" ${z.k===p.zone?'selected':''} title="${z.name}">${zShort(z)}</option>`).join('')}</select></span>
     <span><span class="k">床號</span><input id="bedIn" value="${p.bed}" size="5" style="border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--panel)"></span>
     <span><span class="k">主訴</span>${p.cc}</span>
     <span><span class="k">主責醫師</span><b>${p.doc}</b></span><span id="dAlg">${allergyTag(p)}</span>
@@ -3624,10 +3625,10 @@ const Hand={
     return'區域/床位：'+oz+' '+ob+' → '+p.zone+' '+p.bed},
   zoneAsk(p,nz){if(nz===p.zone)return;const z=zInfo(nz);this.zp=p.id;this.zn=nz;
     const pd=pendingOf(p);
-    const draft='【轉區交班】'+p.zone+'區 '+p.bed+' → '+z.name+NLc+'病人：'+p.name+' '+p.sex+'/'+p.age+'歲，檢傷 '+p.lvl+NLc+'主訴：'+p.cc+(p.imp?NLc+'Impression：'+p.imp:'')+NLc+'目前狀況／未完成事項：'+NLc+(pd.length?pd.map(x=>'‧ '+x).join(NLc):'‧ 無')+NLc+'注意事項：';
+    const draft='【轉區交班】'+p.zone+'區 '+p.bed+' → '+zShort(z)+NLc+'病人：'+p.name+' '+p.sex+'/'+p.age+'歲，檢傷 '+p.lvl+NLc+'主訴：'+p.cc+(p.imp?NLc+'Impression：'+p.imp:'')+NLc+'目前狀況／未完成事項：'+NLc+(pd.length?pd.map(x=>'‧ '+x).join(NLc):'‧ 無')+NLc+'注意事項：';
     let m=$('#zoneModal');if(!m){m=document.createElement('div');m.id='zoneModal';m.className='ovl';document.body.appendChild(m)}
     m.style.display='flex';
-    m.innerHTML=`<div class="ovp" style="max-width:640px"><div class="ovh"><b>轉區：${p.bed} ${p.name} → ${z.name}</b><span class="sp"></span></div><div class="ovb">
+    m.innerHTML=`<div class="ovp" style="max-width:640px"><div class="ovh"><b>轉區：${p.bed} ${p.name} → ${zShort(z)}</b><span class="sp"></span></div><div class="ovb">
       <div class="lbl" style="margin-bottom:4px">開立轉區醫囑時，需先留下交班病程（系統已依目前資料自動草擬，可直接修改）。</div>
       <textarea id="zoneTxt" rows="10" style="width:100%">${esc(draft)}</textarea>
       <div class="row" style="margin-top:8px"><label>接班醫師 <select id="zoneDoc">${DOCTORS.map(d=>`<option ${d===p.doc?'selected':''}>${d}</option>`).join('')}</select></label><span class="sp"></span>

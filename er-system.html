@@ -764,6 +764,20 @@ body.dark .op .ord.bad{background:#4a1f22;color:#ffd6d2}body.dark .op .pri-ASAP{
 body.dark .cn .urg{color:#ff8a80}
 th.sth{cursor:pointer;user-select:none;white-space:nowrap}th.sth:hover{background:rgba(0,0,0,.08)}th.sth .sar{font-size:10px;margin-left:3px;opacity:.35}th.sth.on .sar{opacity:1;color:#b3261e}th.sth.on{text-decoration:underline}
 body.dark th.sth:hover{background:rgba(255,255,255,.1)}body.dark th.sth.on .sar{color:#ffd166}
+.algb{color:#fff;background:#d32f2f;border:0;border-radius:4px;padding:1px 8px;font-weight:700;cursor:pointer}b.algb.one{cursor:default}
+#algPop{position:fixed;z-index:1200;background:#fff;color:#7f1d1d;border:2px solid #d32f2f;border-radius:8px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);min-width:160px;max-width:320px;font-size:15px;font-weight:600}
+#algPop h4{margin:0 0 4px;font-size:13px;color:#b91c1c}#algPop small{display:block;margin-top:6px;font-weight:400;color:#666}
+body.dark #algPop{background:#2b1b1c;color:#ffd6d2;border-color:#ff6b6b}body.dark #algPop h4{color:#ff8a80}body.dark #algPop small{color:#b9a5a5}
+table.vts td,table.vts th{text-align:center;padding:5px 10px}table.vts td.vbad{color:#c0281f;font-weight:700}body.dark table.vts td.vbad{color:#ff8a80}
+@keyframes flStemi{0%,100%{background-color:transparent}50%{background-color:rgba(229,45,39,.78)}}
+@keyframes flViol{0%,100%{background-color:transparent}50%{background-color:rgba(0,0,0,.85);color:#fff}}
+table.emr tbody tr.fl-stemi>td{animation:flStemi 1s ease-in-out infinite}
+@keyframes flViolD{0%,100%{background-color:transparent}50%{background-color:#000;color:#fff;box-shadow:inset 0 2px 0 #fff,inset 0 -2px 0 #fff}}
+body.dark table.emr tbody tr.fl-viol>td{animation-name:flViolD}
+table.emr tbody tr.fl-viol>td{animation:flViol 1s ease-in-out infinite}
+body.dark table.emr tbody tr.fl-viol>td:first-child{box-shadow:inset 5px 0 0 #fff}
+table.emr tbody tr.fl-stemi>td:first-child{box-shadow:inset 5px 0 0 #e52d27}table.emr tbody tr.fl-viol>td:first-child{box-shadow:inset 5px 0 0 #000}
+@media (prefers-reduced-motion:reduce){table.emr tbody tr.fl-stemi>td{animation:none;background-color:rgba(229,45,39,.3)}table.emr tbody tr.fl-viol>td{animation:none;background-color:rgba(0,0,0,.35)}}
 </style>
 
 </head>
@@ -779,7 +793,6 @@ body.dark th.sth:hover{background:rgba(255,255,255,.1)}body.dark th.sth.on .sar{
 
 <div class="filterbar">
   <div class="rg" id="zoneChips"></div>
-  <div class="rg" id="sortRg"></div>
   <input class="search" id="q" placeholder="搜尋 姓名 / 床號 / 主訴">
   <div class="seg" id="viewSeg">
     <button data-v="list" class="on">列表</button>
@@ -990,13 +1003,28 @@ const SEED=[
   hpi:'55 歲男性，今晨胸悶約 20 分鐘後自行緩解，無冒冷汗、放射痛或呼吸困難，到院時已無症狀。',
   pmh:'PMH：高血脂；抽菸。過敏：無。',
   pe:'無痛苦面容；心音規則、無雜音；雙肺清。ECG 無缺血變化；hs-TnI 0 小時 <0.01、3 小時 0.012 ng/mL（正常範圍內）。',
-  course:'HEART score 3 分（低風險）。留觀並於第 6 小時再抽一次心肌酵素，若仍正常可出院，門診安排運動心電圖或冠狀動脈檢查；若再次胸痛立即重做 ECG。'}
+  course:'HEART score 3 分（低風險）。留觀並於第 6 小時再抽一次心肌酵素，若仍正常可出院，門診安排運動心電圖或冠狀動脈檢查；若再次胸痛立即重做 ECG。'},
+ {bed:'A04',zone:'A',lvl:2,name:'許文雄',sex:'男',age:63,cc:'胸痛、喘，冒冷汗',doc:0,nur:3,hrs:.25,dir:'',st:{med:'N',lab:'N',ekg:'Y'},act:'STEMI',
+  vs:{bp:'104/66',hr:112,rr:24,bt:'36.5',spo2:92},dx:[['I21.9']],imp:'Anterior STEMI',
+  consult:{dept:'心臟內科',note:'前壁 STEMI，已啟動心導管，請緊急評估'},
+  tri:['A0202','成人非外傷','心臟血管系統','胸痛/胸悶','疑似心因性胸痛/胸悶'],
+  hpi:'63 歲男性，約 40 分鐘前在家休息時突發胸骨後壓迫性疼痛，放射至左臂與下巴，伴隨呼吸喘、冒冷汗，NRS 9/10，救護車送醫。',
+  pmh:'PMH：高血壓、第 2 型糖尿病；抽菸 35 年。過敏：無。',
+  pe:'痛苦面容、冒冷汗；心音規則偏快、無雜音；雙肺底少許濕囉音；無下肢水腫。ECG（到院 6 分鐘）：V1–V4 ST 上升，II、III、aVF 對側性 ST 下降（前壁 STEMI）。',
+  course:'到院 8 分鐘啟動 STEMI 流程：Aspirin 300 mg 嚼服、Ticagrelor 180 mg、Heparin 5000 U IV、氧氣 2 L/min。已通知心導管室與心臟內科，目標 door-to-balloon 90 分鐘內。'},
+ {bed:'D03',zone:'D',lvl:2,name:'高志強',sex:'男',age:38,cc:'酒後躁動、攻擊醫護人員',doc:6,nur:12,hrs:.4,dir:'',st:{med:'N',lab:'N'},viol:true,
+  vs:{bp:'148/92',hr:118,rr:22,bt:'36.9',spo2:97},dx:[['F10.129']],imp:'Alcohol intoxication with agitation and violent behavior',
+  tri:['A1105','成人非外傷','心理健康','暴力行為/自傷/傷害他人','不穩定的想法或做出可能危害自身或他人安全的行為'],
+  hpi:'38 歲男性，酒後與人爭執，由警消送醫。到院時大聲咆哮、拒絕檢查，揮拳攻擊檢傷護理師並踢翻推床，已廣播保全到場。無明顯外傷，否認使用其他藥物。',
+  pmh:'PMH：不詳（病人不配合）。過敏：不詳。',
+  pe:'意識清楚但躁動、言語攻擊性，酒味明顯；瞳孔等大有光反應；四肢活動正常，無明顯外傷；無法配合完整理學檢查。',
+  course:'保全與警察在場，先口頭安撫並移至單獨診間、移除周邊危險物品；無效時依醫囑給予 Haloperidol 5 mg IM ± Lorazepam 2 mg IM，必要時保護性約束並每 15 分鐘評估。血糖 108 mg/dL；待安全後抽血（酒精濃度、電解質）。已依醫療暴力流程通報。'}
 ];
 /* 病歷的「過去史／過敏／個人史」勾選（標籤須與結構化病歷的選項一致）：[過去史, 過敏, 個人史] */
 const BG={A01:[[],['海鮮'],[]],A02:[['高血壓','糖尿病','心房顫動'],['無已知過敏'],[]],A03:[['高血壓'],['無已知過敏'],['抽菸']],
   B01:[['糖尿病','慢性腎臟病'],['無已知過敏'],[]],C01:[['無特殊病史'],['無已知過敏'],[]],C02:[['無特殊病史'],[],[]],C03:[[],['無已知過敏'],[]],
   D01:[['無特殊病史'],['無已知過敏'],[]],D02:[['無特殊病史'],['無已知過敏'],[]],E01:[['高血壓'],['無已知過敏'],[]],F01:[['無特殊病史'],['無已知過敏'],[]],
-  ICU1:[['高血壓'],[],[]],觀01:[[],['無已知過敏'],['抽菸']]};
+  ICU1:[['高血壓'],[],[]],A04:[['高血壓','糖尿病'],['無已知過敏'],[]],D03:[[],[],[]],觀01:[[],['無已知過敏'],['抽菸']]};
 let patients=(()=>{
   const fmt=t=>new Date(t).toLocaleString('zh-TW',{hour12:false});
   const out=SEED.map(s=>{
@@ -1006,6 +1034,8 @@ let patients=(()=>{
       vs:{...s.vs,at:arrive+5*6e4},crit:(s.crit||[]).map(c=>({...c,at:arrive+45*6e4})),
       fl:{sars:!!s.sars,major:false,ref:0,cert:false,rv:0,drg:0,pre:false},adm:s.adm===undefined?-1:s.adm,
       tri:{code:s.tri[0],kind:s.tri[1],cat:s.tri[2],cc:s.tri[3],basis:s.tri[4],auto:s.lvl,mod:s.lvl,reason:'',note:'',at:tt(5)}};
+    if(s.act)p.act=[{type:s.act,at:arrive+8*6e4,by:DOCTORS[s.doc]}];
+    if(s.viol){p.viol=true;p.rpts=[{type:'廣播保全',text:'急診 '+s.bed+' 床附近發生醫療暴力，已廣播通知保全',at:arrive+12*6e4,by:DOCTORS[s.doc]}]}
     if(s.consult)p.consults=[{dept:s.consult.dept,note:s.consult.note,at:arrive+30*6e4,done:false}];
     const text=`主訴 CC：${s.cc}　檢傷 ${s.lvl} 級\n\n現在病史 HPI：\n${s.hpi}\n\n過去史 / 過敏：\n${s.pmh}\n\n理學檢查 PE：\n${s.pe}\n\n診斷：\n`+s.dx.map((d,i)=>`${i+1}. ${icdName(d[0])}${d[1]?'（疑）':''} (${d[0]})`).join('\n');
     const bg=BG[s.bed]||[[],[],[]];
@@ -1023,7 +1053,7 @@ let patients=(()=>{
   });
   return out;
 })();
-try{const s=localStorage.getItem('er-mock-v10');if(s)patients=JSON.parse(s)}catch(e){}
+try{const s=localStorage.getItem('er-mock-v11');if(s)patients=JSON.parse(s)}catch(e){}
 /* 示範用：危急值與住院進度（依流水號固定產生，舊存檔也會自動補上） */
 const CRIT_POOL=[['鉀 K','6.8 mmol/L','3.5–5.0'],['血糖 Glu','28 mg/dL','70–110'],['肌鈣蛋白 TnI','2.8 ng/mL','<0.04'],['乳酸 Lactate','5.2 mmol/L','<2.0'],['血紅素 Hb','5.9 g/dL','12–16'],['鈉 Na','118 mmol/L','135–145'],['INR','6.2','0.9–1.2']];
 const ADM_STEPS=['未開單','已開單','已簽','待床'];
@@ -1037,8 +1067,9 @@ const ADM_STEPS=['未開單','已開單','已簽','待床'];
   const both=patients.filter(p=>p.crit.length&&p.adm>=0).length;
   if(!both){patients.filter(p=>/住院|ICU/.test(p.dir)||p.zone==='ICU待床').slice(0,3).forEach((p,i)=>{const c=CRIT_POOL[i];p.crit=[{name:c[0],val:c[1],ref:c[2],at:p.arrive+36e5,ack:false}];p.adm=[2,1,3][i]})}
 })();
+const flashCls=p=>p.viol?'fl-viol':(p.act||[]).some(a=>a.type==='STEMI')?'fl-stemi':'';
 const critOpen=p=>(p.crit||[]).filter(c=>!c.ack).length;
-const save=()=>{try{localStorage.setItem('er-mock-v10',JSON.stringify(patients))}catch(e){}};
+const save=()=>{try{localStorage.setItem('er-mock-v11',JSON.stringify(patients))}catch(e){}};
 
 /* ===== 狀態 ===== */
 let LAYOUT='B';try{LAYOUT=localStorage.getItem('er-layout2')||'B'}catch(e){}
@@ -1104,7 +1135,6 @@ function renderChips(){
   $('#zoneChips').innerHTML=z.map(o=>{
     const n=o.k,c=n==='全部'?patients.length:n==='大'?patients.filter(p=>p.mci).length:patients.filter(p=>p.zone===n).length;
     return `<label title="${o.name}（${c}）"${n==='大'?' class="zmci"':''}><input type="radio" name="zr" data-z="${n}" ${S.zone===n?'checked':''}>${n==='全部'?'全':ZSHORT[n]||n}<span class="n">${c}</span></label>`}).join('');
-  $('#sortRg').innerHTML=[['id','流'],['lvl','檢'],['bed','床'],['doc','醫'],['stay','停']].map(([k,t])=>`<label title="排序"><input type="radio" name="sr" data-sort="${k}" ${S.sort===k?'checked':''}>${t}</label>`).join('');
 }
 
 /* ===== 清單 ===== */
@@ -1152,9 +1182,9 @@ function renderList(){
         ${zp.length?`<div class="cards">${zp.map(card).join('')}</div>`:'<div class="lbl" style="padding:8px 2px">此區目前沒有病人</div>'}</section>`}).join('');
   }else{
     const stat=p=>critOpen(p)?`<b class="slot crit open" data-crit="${p.id}" title="危急值（點開看明細）">危</b>`:p.mci?`<b class="mci mci-${p.mci}">大${p.mci}</b>`:p.zone==='ICU待床'||p.dir==='等ICU'?'ICU':p.zone==='F'?'隔':/住院/.test(p.dir)?'住':p.lvl===1?'●':'';
-    $('#view').innerHTML=`<table class="emr"><thead><tr>${S.ho?'<th></th>':''}${sortTh('id','流水號 <small>到院</small>')}${sortTh('bed','床號')}${LAYOUT==='B'?SLOTS.map(k=>`<th class="slh g${SLOT_GRP[k]}${k==='危'||k==='住'||k==='行'?' gs':''} ${S.sf.has(k)?'on':''}" data-sf="${k}" title="點一下只看有「${SLOT_NAME[k]}」的病人">${k==='行'?'行政':k}</th>`).join(''):'<th>狀態</th>'}${sortTh('lvl','檢')}<th>主訴</th><th>姓名</th><th>性/齡</th><th>動向</th>${sortTh('stay','停留')}${sortTh('doc','主責醫師')}<th>藥囑</th><th>處置</th><th>CT/MRI</th><th>X光</th><th>生化</th><th>鏡檢</th><th>血液</th><th>EKG</th></tr></thead><tbody>`+
-    L.map((p,i)=>(S.zone==='大'&&(i===0||L[i-1].mci!==p.mci)?`<tr class="grp t${p.mci}"><td colspan="${(S.ho?20:19)+(LAYOUT==='B'?SLOTS.length-1:0)}">大量傷患｜${p.mci}級（${L.filter(x=>x.mci===p.mci).length} 位）</td></tr>`:'')+`<tr class="${S.sel===p.id?'sel':''}" data-id="${p.id}">${S.ho?`<td>${ck(p).replace('class="ck"','')}</td>`:''}
-      <td title="到院 ${new Date(p.arrive).toLocaleString('zh-TW',{hour12:false})}"><b>${p.id}</b> <small class="arr">${new Date(p.arrive).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})}</small></td><td><b>${p.bed}</b></td>${LAYOUT==='B'?SLOTS.map(k=>`<td class="slc g${SLOT_GRP[k]}${k==='危'||k==='住'||k==='行'?' gs':''}">${slotHtml(p,k)}</td>`).join(''):`<td>${stat(p)}</td>`}<td><span class="tri l${p.lvl}">${p.lvl}</span></td><td class="l">${p.cc}</td><td class="nm">${p.name}</td><td>${p.sex}/${p.age}</td>
+    $('#view').innerHTML=`<table class="emr"><thead><tr>${S.ho?'<th></th>':''}${sortTh('id','流水號')}${sortTh('bed','床號')}${LAYOUT==='B'?SLOTS.map(k=>`<th class="slh g${SLOT_GRP[k]}${k==='危'||k==='住'||k==='行'?' gs':''} ${S.sf.has(k)?'on':''}" data-sf="${k}" title="點一下只看有「${SLOT_NAME[k]}」的病人">${k==='行'?'行政':k}</th>`).join(''):'<th>狀態</th>'}${sortTh('lvl','檢')}<th>主訴</th><th>姓名</th><th>性/齡</th><th>動向</th>${sortTh('stay','停留')}${sortTh('doc','主責醫師')}<th>藥囑</th><th>處置</th><th>CT/MRI</th><th>X光</th><th>生化</th><th>鏡檢</th><th>血液</th><th>EKG</th></tr></thead><tbody>`+
+    L.map((p,i)=>(S.zone==='大'&&(i===0||L[i-1].mci!==p.mci)?`<tr class="grp t${p.mci}"><td colspan="${(S.ho?20:19)+(LAYOUT==='B'?SLOTS.length-1:0)}">大量傷患｜${p.mci}級（${L.filter(x=>x.mci===p.mci).length} 位）</td></tr>`:'')+`<tr class="${S.sel===p.id?'sel':''} ${flashCls(p)}" data-id="${p.id}">${S.ho?`<td>${ck(p).replace('class="ck"','')}</td>`:''}
+      <td title="到院 ${new Date(p.arrive).toLocaleString('zh-TW',{hour12:false})}"><b>${p.id}</b></td><td><b>${p.bed}</b></td>${LAYOUT==='B'?SLOTS.map(k=>`<td class="slc g${SLOT_GRP[k]}${k==='危'||k==='住'||k==='行'?' gs':''}">${slotHtml(p,k)}</td>`).join(''):`<td>${stat(p)}</td>`}<td><span class="tri l${p.lvl}">${p.lvl}</span></td><td class="l">${p.cc}</td><td class="nm">${p.name}</td><td>${p.sex}/${p.age}</td>
       ${LAYOUT==='B'&&p.adm>=0&&!activeCons(p).length?dirCell(p).replace(/<\/td>$/,`<small class="admst a${p.adm}">${ADM_STEPS[p.adm]}</small></td>`):dirCell(p)}<td class="stay ${stayCls(hrs(p))}" data-arr="${p.arrive}">${fmtH(hrs(p))}</td><td title="主責醫師">${p.doc}${hoMark(p)}</td>
       ${['med','proc','ct','xr','bio','scope','lab','ekg'].map(k=>`<td class="stc">${stCell(p.st[k],p,k)}</td>`).join('')}</tr>`).join('')+`</tbody></table>`;
   }
@@ -1165,7 +1195,7 @@ function renderList(){
 /* ===== 病人詳細 ===== */
 const cur=()=>patients.find(p=>p.id===S.sel);
 const FK1=['病歷','檢傷','診斷','病程','病歷查詢','檢驗','報查','累報','醫囑','會診','證明','出院','住院','其他','發報告'];
-const FK_LIVE=['病歷','檢傷','診斷','病程','病歷查詢','檢驗','報查','醫囑','會診','證明','出院','住院','悄悄話','提報','兒少保','在宅'];
+const FK_LIVE=['病歷','VTS','檢傷','診斷','病程','病歷查詢','檢驗','報查','醫囑','會診','證明','出院','住院','悄悄話','提報','兒少保','在宅'];
 const FK2=['悄悄話','照相','護理紀錄','VTS','ICU空','ICU待床','提報','待床','流程','鎮靜評估','兒少保','DNR','影像流程','緊急醫療','醫雲','在宅'];
 function algRefresh(){const el=$('#dAlg'),p=cur();if(el&&p){const h=allergyTag(p);if(el.innerHTML!==h)el.innerHTML=h}}
 ['click','input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.chart'))setTimeout(algRefresh,0)},true));
@@ -1191,7 +1221,7 @@ function renderDetail(){
     <button class="btn" id="dFull" style="padding:2px 12px">${d.classList.contains('full')?'✕ 縮小':'⛶ 放大'}</button>
     <button class="btn" id="dToggle" style="padding:2px 12px">${S.dmin?'▲ 展開':'▼ 收合'}</button></span>
   </div>
-  <div class="fkeys">${FK_LIVE.map(t=>`<button class="fk ${S.tab===t?'on':''}" data-tab="${t}">${t}</button>`).join('')}<button class="fk" data-more="1" title="尚未開放的功能（示意）">更多 ${S.more?'▴':'▾'}</button>${S.more?FK1.concat(FK2).filter(t=>!FK_LIVE.includes(t)).map(t=>`<button class="fk ${S.tab===t?'on':''}" data-tab="${t}" style="opacity:.6" title="尚未開放（示意）">${t}</button>`).join(''):''}</div>
+  <div class="fkeys">${FK_LIVE.map(t=>`<button class="fk ${S.tab===t?'on':''}" data-tab="${t}" title="點兩下：放大／還原">${t}</button>`).join('')}<button class="fk" data-more="1" title="尚未開放的功能（示意）">更多 ${S.more?'▴':'▾'}</button>${S.more?FK1.concat(FK2).filter(t=>!FK_LIVE.includes(t)).map(t=>`<button class="fk ${S.tab===t?'on':''}" data-tab="${t}" style="opacity:.6" title="尚未開放（示意）">${t}</button>`).join(''):''}</div>
   <div class="tabbody" id="tb"></div>
   <div class="shortbar"><button>報查</button><button>醫囑</button><button>會診</button><button>病人重取</button><button>切換醫師</button></div>`;
   renderTab();
@@ -1226,6 +1256,7 @@ function renderTab(){
   }else if(S.tab==='檢驗'){Lab.render(p,tb)
   }else if(S.tab==='提報'||S.tab==='兒少保'){Rpt.render(p,tb)
   }else if(S.tab==='在宅'){Home.render(p,tb)
+  }else if(S.tab==='VTS'){Vts.render(p,tb)
   }else if(S.tab==='悄悄話'){Whis.render(p,tb)
   }else if(S.tab==='醫囑'){Ord.render(p,tb)
   }else if(S.tab==='病程'){Prog.render(p,tb);
@@ -1241,9 +1272,27 @@ const ALGN={penicillin:'青黴素類 (Penicillin)'};
 function allergyOf(p){const ch=((p.chart&&p.chart.alg)||[]),base=p.allergy||(/過敏/.test(p.cc||'')?['penicillin']:[]),L=[];
   base.forEach(x=>L.push(ALGN[x]||x));ch.filter(x=>x!=='無已知過敏').forEach(x=>{if(!L.some(y=>y.includes(x)||x.includes(y.split(' ')[0])))L.push(x)});
   return{list:L,none:ch.includes('無已知過敏')&&!L.length}}
-const allergyTag=p=>{const a=allergyOf(p);return a.list.length?`<b style="color:#b91c1c;background:#fde8e8;border-radius:4px;padding:0 6px">過敏：${a.list.map(esc).join('、')}</b>`:a.none?'<span style="color:#2f7d4f">NKDA</span>':'<b style="color:#b45309;background:#fff4e0;border-radius:4px;padding:0 6px">過敏史未確認</b>'};
+const allergyTag=p=>{const a=allergyOf(p);return a.list.length>1?`<button class="algb" data-algp="${esc(a.list.join('|'))}" title="點一下看過敏明細">過敏 ${a.list.length} 項 ▾</button>`:a.list.length?`<b class="algb one">過敏：${esc(a.list[0])}</b>`:a.none?'<span style="color:#2f7d4f">NKDA</span>':'<b style="color:#b45309;background:#fff4e0;border-radius:4px;padding:0 6px">過敏史未確認</b>'};
 
 
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-algp]');let pop=document.getElementById('algPop');
+  if(!b){if(pop&&!e.target.closest('#algPop'))pop.remove();return}
+  e.stopPropagation();if(pop){pop.remove();return}
+  pop=document.createElement('div');pop.id='algPop';const r=b.getBoundingClientRect();
+  pop.innerHTML='<h4>過敏明細</h4>'+b.dataset.algp.split('|').map(x=>'<div>⚠ '+esc(x)+'</div>').join('')+'<small>修改請到「病歷」的過敏欄</small>';
+  document.body.appendChild(pop);pop.style.left=Math.max(6,Math.min(r.left,innerWidth-pop.offsetWidth-6))+'px';pop.style.top=(r.bottom+4)+'px'},true);
+/* ===== VTS 生命徵象 ===== */
+const Vts={
+  bad(k,v){const n=parseFloat(v);if(isNaN(n))return false;return k==='hr'?n<50||n>120:k==='rr'?n<10||n>24:k==='bt'?n<35.5||n>=38:k==='spo2'?n<94:k==='bp'?n<90||n>=180:false},
+  render(p,tb){const L=p.vts||(p.vts=p.vs?[{...p.vs}]:[]),hm=t=>new Date(t).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'}),c=(k,v)=>`<td class="${this.bad(k,v)?'vbad':''}">${esc(v??'—')}</td>`;
+    tb.innerHTML=`<fieldset class="fs"><legend>VTS 生命徵象紀錄（${L.length} 筆）</legend>
+      <table class="emr vts"><thead><tr><th>時間</th><th>血壓 BP</th><th>心跳 HR</th><th>呼吸 RR</th><th>體溫 BT</th><th>SpO₂</th><th>紀錄者</th></tr></thead><tbody>
+      ${L.slice().reverse().map(v=>`<tr><td>${hm(v.at)}</td>${c('bp',v.bp)}${c('hr',v.hr)}${c('rr',v.rr)}${c('bt',v.bt)}${c('spo2',v.spo2)}<td>${esc(v.by||'檢傷')}</td></tr>`).join('')||'<tr><td colspan="7" class="lbl">尚無紀錄</td></tr>'}
+      </tbody></table>
+      <div class="row" style="margin-top:8px"><b>新增一筆</b><input id="vtBp" placeholder="BP 120/80" size="9"><input id="vtHr" placeholder="HR" size="4"><input id="vtRr" placeholder="RR" size="4"><input id="vtBt" placeholder="BT" size="5"><input id="vtSp" placeholder="SpO₂" size="5"><button class="btn primary" data-vt="add">存檔</button><span class="lbl">紅字為異常值（示範用的簡化標準）</span></div></fieldset>`}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vt]');if(!b)return;e.stopPropagation();const p=cur();if(!p)return;
+  const g=id=>document.getElementById(id).value.trim(),v={bp:g('vtBp'),hr:g('vtHr'),rr:g('vtRr'),bt:g('vtBt'),spo2:g('vtSp'),at:Date.now(),by:ME};
+  if(!(v.bp||v.hr||v.rr||v.bt||v.spo2))return toast('請至少輸入一項');(p.vts=p.vts||[]).push(v);p.vs={...p.vs,...Object.fromEntries(Object.entries(v).filter(([k,x])=>x&&k!=='by'))};save();renderTab();toast('已新增生命徵象')},true);
 /* ===== 五級檢傷（TTAS）=====
    按「檢傷」鈕會開啟 triage-win.html（以 iframe 嵌入）：選大分類 → 主訴 → 判定依據，系統依判定依據給級數，
    可手動調整；改級數需填原因，降級會再確認。按「儲存」後寫回病人的檢傷級數、檢傷紀錄與病程。 */
@@ -3770,6 +3819,9 @@ document.addEventListener('input',e=>{const t=e.target;if(t.id==='dTo'&&Ord.dis[
     const n=t.closest('#view .nm');
     if(n){const row=n.closest('[data-id]');if(row){e.stopPropagation();S.sel=row.dataset.id;S.tab=S.tab||'病歷';det.classList.remove('min');S.dmin=false;renderList();full(true)}}
   },true);
+  let lastFk='',lastAt=0;
+  document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('#detail .fk[data-tab]');if(!k)return;const n=Date.now(),tab=k.dataset.tab;
+    if(tab===lastFk&&n-lastAt<400){lastFk='';setTimeout(()=>full(!det.classList.contains('full')),0)}else{lastFk=tab;lastAt=n}},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&det.classList.contains('full')&&!document.getElementById('op-ov')&&!document.querySelector('.ovl[style*="flex"]')&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))full(false)});
 })();
 
@@ -4031,7 +4083,7 @@ const Rpt={q:'',
         <label>發生時間 <input type="datetime-local" id="cmD" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"></label>
         <label>住院醫師 <select id="cmR">${doctors}</select></label><label>主治醫師 <select id="cmA">${doctors}</select></label></div>
         <div class="row" style="margin-top:6px"><textarea id="cmW" rows="2" placeholder="通報原因與經過" style="flex:1"></textarea><button class="btn primary" data-rp2="cm">送出併發症通報</button></div></fieldset>
-      <fieldset class="fs"><legend>廣播保全（醫療暴力）</legend><button class="btn" style="background:var(--danger);color:#fff;border-color:var(--danger)" data-rp2="sec">🚨 廣播保全</button><span class="lbl">　有醫療暴力時使用，會記錄廣播時間與地點（示範）</span></fieldset>`}
+      <fieldset class="fs"><legend>廣播保全（醫療暴力）</legend><button class="btn" style="background:var(--danger);color:#fff;border-color:var(--danger)" data-rp2="sec">🚨 廣播保全</button>${p.viol?' <button class="btn" data-rp2="secoff">解除暴力警示（清單停止黑色閃爍）</button>':''}<span class="lbl">　有醫療暴力時使用，會記錄廣播時間與地點（示範）</span></fieldset>`}
       <fieldset class="fs"><legend>本病人通報紀錄（${R.length}）</legend>${R.slice().reverse().map(x=>`<div class="cn"><b>${esc(x.type)}</b>　${esc(x.text)}<div class="hist">${dtm(x.at)}　${esc(x.by)}</div></div>`).join('')||'<div class="lbl">尚無通報</div>'}</fieldset>`;
     const q=$('#rpQ');if(q)q.oninput=ev=>{Rpt.q=ev.target.value;const rr=IDS.filter(x=>Rpt.q&&x[0].toLowerCase().includes(Rpt.q.toLowerCase()));$('#rpRes').innerHTML=rr.map(x=>`<div class="cn row"><b style="flex:1">${esc(x[0])}</b><span class="cs late">${esc(x[1])}</span><button class="btn primary" data-rp2="ids" data-n="${esc(x[0])}" data-c="${esc(x[1])}">通報</button></div>`).join('')||(Rpt.q?'<div class="lbl">找不到，請換關鍵字</div>':'')}}
 };
@@ -4043,7 +4095,8 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
     if(yr!==null&&yr>=18&&!confirm(p.name+'（'+p.id+'）年齡 '+p.age+' 歲，已超過 18 歲，確定要送兒少保通報嗎？'))return;
     add('兒少保通報',rs+'；通告社工：'+$('#cpS').value+(($('#cpS').value==='是')?'，社工室 02-0000-0000 分機 123':''))}
   else if(a==='cm'){const w=$('#cmW').value.trim();if(!w)return toast('請填通報原因');add('併發症通報',$('#cmT').value+'；'+w+'；住院醫師 '+$('#cmR').value+'、主治醫師 '+$('#cmA').value)}
-  else if(a==='sec'){if(confirm('確定廣播保全？（示範）'))add('廣播保全','急診 '+p.bed+' 床附近發生醫療暴力，已廣播通知保全')}
+  else if(a==='sec'){if(confirm('確定廣播保全？（示範）')){p.viol=true;add('廣播保全','急診 '+p.bed+' 床附近發生醫療暴力，已廣播通知保全');renderList()}}
+  else if(a==='secoff'){p.viol=false;add('解除暴力警示','現場已控制，解除暴力警示');renderList()}
 },true);
 
 /* ===== 在宅：病患地址與通勤距離 ===== */

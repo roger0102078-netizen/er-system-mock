@@ -779,6 +779,11 @@ body.dark table.emr tbody tr.fl-viol>td:first-child{box-shadow:inset 5px 0 0 #ff
 table.emr tbody tr.fl-stemi>td:first-child{box-shadow:inset 5px 0 0 #e52d27}table.emr tbody tr.fl-viol>td:first-child{box-shadow:inset 5px 0 0 #000}
 @media (prefers-reduced-motion:reduce){table.emr tbody tr.fl-stemi>td{animation:none;background-color:rgba(229,45,39,.3)}table.emr tbody tr.fl-viol>td{animation:none;background-color:rgba(0,0,0,.35)}}
 .chart .petxt{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin:0 0 10px;background:var(--panel)}.chart .petxt .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#npBtn b{display:inline-block;min-width:20px;text-align:center;border-radius:10px;background:#2f7d4f;color:#fff;padding:0 6px;margin-left:2px}#npBtn.hot b{background:#d32f2f}
+table.npt td,table.npt th{padding:6px 8px;text-align:center}table.npt td.l{text-align:left}table.npt tr.stat td{background:#fff1f1}body.dark table.npt tr.stat td{background:#3a1d20}
+table.npt .pri-STAT{color:#c0281f}table.npt .pri-ASAP{color:#b26a00}table.npt td.late{color:#c0281f;font-weight:700}body.dark table.npt .pri-STAT,body.dark table.npt td.late{color:#ff8a80}body.dark table.npt .pri-ASAP{color:#ffa94d}
+.npw{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;margin:1px 0;white-space:nowrap}.npw.alg{background:#d32f2f;color:#fff}.npw.crit{background:#fde8e8;color:#b91c1c;font-weight:700}.npw.viol{background:#000;color:#fff}.npw.iso{background:#e08a1e;color:#fff}.npw.dir{background:var(--accent-soft);color:var(--ink)}
+.npo{margin-top:8px;padding:6px 10px;border-radius:6px;background:#fff3cd;color:#5c4400}body.dark .npo{background:#4a3d12;color:#f6e7b0}
 </style>
 
 </head>
@@ -802,6 +807,7 @@ table.emr tbody tr.fl-stemi>td:first-child{box-shadow:inset 5px 0 0 #e52d27}tabl
   <span class="sp"></span>
   <button class="btn" id="layoutBtn" title="切換清單狀態呈現方式（A 共用欄／B 固定小格）"></button>
   <button class="btn" id="themeBtn" title="切換護眼／夜間配色">☾ 夜間</button>
+  <button class="btn" id="npBtn" title="專科護理師待執行的醫囑（跨病人，依區域）">專師任務 <b id="npN">0</b></button>
   <button class="btn warn" id="hoBtn">交班</button>
 </div>
 <div id="fbanner" hidden></div>
@@ -862,7 +868,7 @@ table.emr tbody tr.fl-stemi>td:first-child{box-shadow:inset 5px 0 0 #e52d27}tabl
   </div>
 </div>
 
-<script src="order-pad.js?v=8"></script>
+<script src="order-pad.js?v=9"></script>
 <script>
 /* ===== 範例資料（皆為虛構）===== */
 const DOCTORS=['周明哲','李婉婷','張宇軒','吳佩珊','黃建宏','林怡君','陳柏翰','蔡雅惠'];
@@ -4131,6 +4137,56 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 /* 時間校正：示範資料中的會診／危急值時間不可晚於現在 */
 (function(){const m=Date.now()-6e4;patients.forEach(p=>{(p.consults||[]).forEach(c=>{if(c.at>m)c.at=m;(c.h||[]).forEach(h=>{if(h.at>m)h.at=m})});(p.crit||[]).forEach(c=>{if(c.at>m)c.at=m})})})();
+/* ===== 專師任務清單：跨病人列出專科護理師要執行的醫囑，依區域篩選 =====
+   哪些醫囑算專師任務目前固定（NP_RE）；分工改變時改這一行即可。 */
+const NP_RE=/縫合|Suture|換藥|傷口|清創|拆線|Foley|導尿|Nasogastric|鼻胃管|石膏|副木|ABG|動脈血液氣體/i;
+const NP_LIST='縫合、傷口換藥／清創／拆線、導尿管、鼻胃管、石膏／副木、動脈血液氣體（ABG）';
+const Np={
+  zones(){const z=lsGet('er-np-zones',[]);return Array.isArray(z)?z:[]},
+  seed(){if(!window.OrderPad||!OrderPad.seed)return;let ch=false;
+    const D={'D02':[['Wound Suture 縫合','傷口縫合','STAT',22]],'D01':[['中大型傷口換藥','外傷換藥','Routine',35]],'B01':[['Foley Catheter 導尿','導尿管留置','ASAP',48],['ABG 動脈血液氣體','血氣分析','STAT',15]],
+      'E01':[['Foley Catheter 導尿','導尿管留置','Routine',70]],'ICU1':[['Nasogastric Tube','鼻胃管','ASAP',90]],'D03':[['小傷口換藥','外傷換藥','Routine',8]]};
+    patients.forEach(p=>{if(p.npSeed||!D[p.bed])return;OrderPad.seed(p);const now=Date.now();
+      D[p.bed].forEach(x=>{if(!p.orders.some(o=>o.name===x[0]&&o.status!=='done'&&o.status!=='stop'))p.orders.unshift({ts:Math.max(p.arrive+6e4,now-x[3]*6e4),t:/換藥/.test(x[0])?'ord':'proc',name:x[0],zh:x[1],detail:'',pri:x[2],status:'wait',by:p.doc,note:''})});
+      p.npSeed=true;ch=true});
+    if(ch)save()},
+  all(){const out=[];patients.forEach(p=>(p.orders||[]).forEach(o=>{if((o.status==='wait'||o.status==='run')&&NP_RE.test(o.name+' '+(o.zh||'')))out.push({p,o})}));
+    const pr={STAT:0,ASAP:1};return out.sort((a,b)=>(pr[a.o.pri]??2)-(pr[b.o.pri]??2)||a.o.ts-b.o.ts)},
+  mine(){const z=this.zones(),A=this.all();return z.length?A.filter(x=>z.includes(x.p.zone)):A},
+  badge(){const b=$('#npN'),btn=$('#npBtn');if(!b)return;const L=this.mine();b.textContent=L.length;btn.classList.toggle('hot',L.some(x=>x.o.pri==='STAT'))},
+  open(){this.seed();let m=$('#npModal');if(!m){m=document.createElement('div');m.id='npModal';m.className='ovl';document.body.appendChild(m);m.addEventListener('mousedown',e=>{if(e.target===m)Np.close()})}
+    m.style.display='flex';this.paint()},
+  close(){const m=$('#npModal');if(m)m.style.display='none';this.badge()},
+  paint(){const m=$('#npModal');if(!m||m.style.display==='none')return;const z=this.zones(),A=this.all(),L=this.mine(),now=Date.now(),hm=t=>new Date(t).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'});
+    const cnt=k=>A.filter(x=>x.p.zone===k).length,other=z.length?A.length-L.length:0;
+    const warn=p=>{const a=allergyOf(p),w=[];if(a.list.length)w.push('<span class="npw alg" title="'+esc(a.list.join('、'))+'">過敏'+(a.list.length>1?' '+a.list.length+' 項':'：'+esc(a.list[0]))+'</span>');
+      if(critOpen(p))w.push('<span class="npw crit">危急值未簽收</span>');if(p.viol)w.push('<span class="npw viol">暴力警示</span>');if(p.fl&&p.fl.sars)w.push('<span class="npw iso">隔離</span>');if(p.dir)w.push('<span class="npw dir">'+esc(p.dir)+'</span>');return w.join(' ')};
+    m.innerHTML=`<div class="ovp"><div class="ovh"><b>專師任務清單</b><span class="lbl">待執行 ${L.length} 筆${z.length?'（'+z.map(k=>zShort(zInfo(k))).join('、')+'）':'（全部區域）'}</span><span class="sp" style="flex:1"></span><button class="btn" data-np="close">✕ 關閉（Esc）</button></div>
+     <div class="ovb"><div class="row" style="margin-bottom:8px;gap:6px;flex-wrap:wrap;align-items:center"><b>我負責的區域</b>
+       <button class="chip ${z.length?'':'on'}" data-np="zall">全部 <span class="n">${A.length}</span></button>${ZONES.map(x=>`<button class="chip ${z.includes(x.k)?'on':''}" data-np="zone" data-z="${x.k}">${zShort(x)} <span class="n">${cnt(x.k)}</span></button>`).join('')}
+       <span class="lbl">可複選，系統會記住</span></div>
+      <div class="ovt" style="max-height:60vh"><table class="emr npt"><thead><tr><th>優先</th><th>床號</th><th>病人</th><th>要做的事</th><th>開立</th><th>已等</th><th>開立醫師</th><th>注意</th><th>狀態</th><th></th></tr></thead><tbody>
+      ${L.map(({p,o})=>{const w=Math.max(0,Math.round((now-o.ts)/6e4)),i=p.orders.indexOf(o);return `<tr class="${o.pri==='STAT'?'stat':''}"><td><b class="pri-${o.pri}">${esc(o.pri||'')}</b></td><td><b>${esc(p.bed)}</b></td><td class="l"><span class="tri l${p.lvl}">${p.lvl}</span> ${esc(p.name)} <small>${p.sex}/${p.age}</small></td>
+        <td class="l"><b>${esc(o.zh||o.name)}</b><small style="display:block;opacity:.7">${esc(o.name)}${o.note?'　備註：'+esc(o.note):''}</small></td><td>${hm(o.ts)}</td><td class="${w>=60?'late':''}">${w>=60?(w/60).toFixed(1)+' 時':w+' 分'}</td><td>${esc(o.by||'')}</td><td class="l">${warn(p)}</td>
+        <td>${o.status==='run'?'<span class="cs ok">執行中</span>':'<span class="cs">待執行</span>'}</td>
+        <td style="white-space:nowrap">${o.status==='wait'?`<button class="btn" data-np="run" data-id="${p.id}" data-i="${i}">開始</button> `:''}<button class="btn primary" data-np="done" data-id="${p.id}" data-i="${i}">完成</button> <button class="btn" data-np="go" data-id="${p.id}">看病人</button></td></tr>`}).join('')||'<tr><td colspan="10" class="lbl" style="padding:18px">目前沒有待執行的專師任務</td></tr>'}
+      </tbody></table></div>
+      ${other?`<div class="npo">其他區域還有 <b>${other}</b> 筆專師任務（不在你選的區域）。<button class="btn" data-np="zall">看全部區域</button></div>`:''}
+      <div class="lbl" style="margin-top:8px">列入專師任務的醫囑（固定）：${NP_LIST}。STAT 排最上面，其餘依等待時間。病人轉區後任務會跟著到新區域。</div></div></div>`}};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#npBtn,[data-np]');if(!t)return;e.stopPropagation();
+  if(t.id==='npBtn')return Np.open();const a=t.dataset.np;
+  if(a==='close')return Np.close();
+  if(a==='zall'){lsSet('er-np-zones',[])}
+  else if(a==='zone'){const z=Np.zones(),k=t.dataset.z,i=z.indexOf(k);i>=0?z.splice(i,1):z.push(k);lsSet('er-np-zones',z)}
+  else{const p=patients.find(x=>x.id===t.dataset.id);if(!p)return;
+    if(a==='go'){Np.close();S.sel=p.id;S.tab='醫囑';S.dmin=false;$('#detail').classList.remove('min');renderList();renderDetail();return}
+    const o=p.orders[+t.dataset.i];if(!o)return;
+    if(a==='run'){o.status='run';o.runAt=Date.now()}
+    else if(a==='done'){o.status='done';o.doneAt=Date.now();o.doneBy='專科護理師';p.notes.push({t:'【專師執行】'+(o.zh||o.name)+' 已完成',at:nowS()});toast('已完成：'+p.bed+' '+p.name+'　'+(o.zh||o.name))}
+    save();if(cur()&&cur().id===p.id)renderTab()}
+  Np.paint();Np.badge()},true);
+document.addEventListener('keydown',e=>{const m=$('#npModal');if(e.key==='Escape'&&m&&m.style.display==='flex'){e.stopPropagation();Np.close()}},true);
+setTimeout(()=>{Np.seed();Np.badge()},0);setInterval(()=>{Np.badge();Np.paint.call(Np)},5000);
 /* ===== 尚未開放的選單：明確標示，不再「點了沒反應」===== */
 document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('.menubar .m');if(m){e.stopPropagation();toast('「'+m.textContent.trim()+'」尚未開放（示意）');return}
   const b=e.target.closest&&e.target.closest('.shortbar button');if(b&&/病人重取|切換醫師/.test(b.textContent)){e.stopPropagation();toast('「'+b.textContent.trim()+'」尚未開放（示意）')}

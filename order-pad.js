@@ -588,5 +588,5 @@ document.addEventListener('click',ev=>{
 },true);
 
 function addNames(p,names){rebuild();P=p;names.forEach(n=>{const d=byName(n);if(d){addItem(d,true,true);if(/^12-lead ECG|^12 導程|^Troponin/.test(d.n)){const x=cart().find(y=>y.d.n===d.n);if(x)x.pri='STAT'}}})}
-window.OrderPad={render,enter,back,hooks,addNames,names:t=>{rebuild();return D.filter(d=>!t||d.t===t).map(d=>d.n)}};
+window.OrderPad={render,enter,back,hooks,addNames,seed:seedHistory,names:t=>{rebuild();return D.filter(d=>!t||d.t===t).map(d=>d.n)}};
 })();

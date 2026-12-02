@@ -778,6 +778,7 @@ table.emr tbody tr.fl-viol>td{animation:flViol 1s ease-in-out infinite}
 body.dark table.emr tbody tr.fl-viol>td:first-child{box-shadow:inset 5px 0 0 #fff}
 table.emr tbody tr.fl-stemi>td:first-child{box-shadow:inset 5px 0 0 #e52d27}table.emr tbody tr.fl-viol>td:first-child{box-shadow:inset 5px 0 0 #000}
 @media (prefers-reduced-motion:reduce){table.emr tbody tr.fl-stemi>td{animation:none;background-color:rgba(229,45,39,.3)}table.emr tbody tr.fl-viol>td{animation:none;background-color:rgba(0,0,0,.35)}}
+.chart .petxt{border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin:0 0 10px;background:var(--panel)}.chart .petxt .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 </style>
 
 </head>
@@ -1902,6 +1903,18 @@ const ro=()=>{const l=S.tri.lvl;
 function basicInfo(){const k=pk(),p=pi();
  return `<div class="sub"><h3>${isPd()?'小兒基本資料':'病人基本資料'}</h3>${F('年齡',`<div class="row"><input type="number" min="0" step="any" inputmode="decimal" data-i="${k}.age" value="${esc(p.age)}" style="width:90px"><div class="chips">${['天','月','歲'].map(v=>cs(k+'.unit',v)).join('')}</div></div>`)}${F('性別',CH(k+'.sex',['男','女'].map(v=>cs(k+'.sex',v)).join('')))}</div>`}
 function fnd(p,e,v){const f=(e.f||[]).includes(v),n=(e.n||[]).includes(v);return `<button type="button" class="chip ${f?'on ab':n?'neg':''}" data-act="fnd" data-p="${esc(p)}" data-v="${esc(v)}">${n?'－ ':''}${esc(v)}</button>`}
+const PENORM={'一般外觀':['意識清楚，無急性病容','alert, in no acute distress'],'頭頸':['頸部柔軟，無頸靜脈怒張，無淋巴結腫大','neck supple, no jugular venous distension, no lymphadenopathy'],
+ '眼':['結膜不蒼白，鞏膜無黃疸，瞳孔等大有光反應','conjunctivae not pale, sclerae anicteric, pupils equal and reactive to light'],'耳鼻喉':['咽喉無紅腫，扁桃腺無腫大，耳膜完整','throat not injected, tonsils not enlarged, tympanic membranes intact'],
+ '心臟':['心音規則，無雜音','regular heart beat, no murmur'],'胸/肺':['呼吸平順，雙側呼吸音清晰，無囉音或喘鳴','unlabored breathing, clear bilateral breath sounds, no rales or wheezes'],
+ '腹部':['腹部柔軟，無壓痛、反彈痛，腸音正常','soft, non-tender, no rebound tenderness, normoactive bowel sounds'],'背部/脊椎':['脊椎無壓痛，無 CVA 敲痛','no spinal tenderness, no CVA knocking pain'],
+ '骨骼肌肉':['無畸形、腫脹或壓痛，關節活動正常','no deformity, swelling or tenderness, full range of motion'],'四肢':['無水腫，末梢溫暖，脈搏對稱','no edema, warm extremities, symmetric pulses'],
+ '神經':['意識清楚 E4V5M6，四肢肌力對稱，無局部神經學缺損','GCS E4V5M6, symmetric muscle power, no focal neurological deficit'],'皮膚':['無皮疹，無發紺，膚色正常','no rash, no cyanosis'],
+ '泌尿生殖/婦科':['無恥骨上壓痛','no suprapubic tenderness'],'精神狀態':['定向感正常，情緒穩定，可配合','oriented, calm and cooperative'],
+ '脫水評估':['黏膜濕潤，皮膚彈性正常，微血管充填小於 2 秒','moist mucosa, normal skin turgor, capillary refill under 2 seconds'],'泌尿生殖/髖':['外觀無異常，髖關節活動正常','normal external appearance, full hip range of motion']};
+const peNormZh=s=>(PENORM[s]||['正常'])[0];
+const PE_TPL_KEY='er-pe-tpl',peTplGet=()=>{try{return JSON.parse(localStorage.getItem(PE_TPL_KEY))||{}}catch(_){return{}}},peTplMode=()=>isPd()?'pd':'nt';
+const peNormText=()=>{const t=peTplGet()[peTplMode()];if(t)return t;const core=(isPd()?['一般外觀','耳鼻喉','心臟','胸/肺','腹部','皮膚']:['一般外觀','心臟','胸/肺','腹部','四肢','神經']).filter(x=>SYSX()[x]);return [...new Set([...core,...prio()])].filter(x=>!S.pe[x]?.st).map(x=>x+'：'+peNormZh(x)).join('\n')};
+const peSorted=()=>Object.entries(S.pe).sort((a,b)=>(b[1].st==='a')-(a[1].st==='a'));
 function peRows(root,list,lbl,defs){
  return list.map((s,i)=>{const e=get(root+'.'+s)||{},d=defs[s],fx=Array.isArray(d)?{f:d}:d,p=root+'.'+s,chips=fx.f.map(v=>fnd(p,e,v)).join(''),nn=(e.n||[]).length;
   return `<div class="pe ${i?'':'first'}"><div class="sys">${s}</div><div>
@@ -2064,6 +2077,9 @@ function buildNt(){
   <div class="sub"><h3>TOCC（旅遊、職業、接觸、群聚）</h3>${[['t','旅遊史'],['o','職業暴露'],['c','接觸史'],['k','群聚']].map(([k,l])=>F(l,CH('tocc.'+k,['無','有','不詳'].map(v=>cs('tocc.'+k,v)).join('')))).join('')}</div>
  </section>
  <section class="card" id="s-pe"><h2>④ 理學檢查 <small><button type="button" class="btn" data-act="allN">優先系統全部設為正常</button></small></h2>
+  <div class="petxt"><div class="row"><b>純文字 PE</b><button type="button" class="btn" data-act="peNorm" title="帶入一段正常 PE 描述，有異常再自己修改；已在下方點選過的系統不會重複帶入">帶入正常 PE 文字</button><button type="button" class="btn" data-act="peSave" title="把目前這段文字存成我的正常 PE 範本，之後按「帶入」就用這段">存成我的範本</button>${peTplGet()[peTplMode()]?'<button type="button" class="btn" data-act="peReset">改回系統預設</button><span class="hint">目前使用：我的範本</span>':'<span class="hint">目前使用：系統預設（基本系統＋主訴相關系統）</span>'}</div>
+  <textarea data-i="peTxt" rows="4" style="width:100%;margin-top:6px" placeholder="可直接打字；或按「帶入正常 PE 文字」後修改異常的部分。可與下方點選並用，兩者都會寫進病歷。">${esc(S.peTxt||'')}</textarea>
+  <div class="hint">提醒：帶入的是「正常」描述，沒有實際檢查的項目請刪掉。</div></div>
   ${peRows('pe',pr,['正常','異常'],SX)}
   <details class="more"><summary>其他系統（${others.length}）</summary>${peRows('pe',others,['正常','異常'],SX)}</details>
  </section>`+dxSec(5)}
@@ -2144,6 +2160,9 @@ document.addEventListener('click',e=>{
    setp(d.p,o)}
  else if(d.act==='seg'){const o={...(get(d.p)||{})};o.st=o.st===d.st?'':d.st;if(o.st!=='a'){o.f=[];o.site=[];o.side=[];delete S.oth[d.p+'.f'];delete S.oth[d.p+'.site']}if(!o.st)o.n=[];setp(d.p,o)}
  else if(d.act==='allN'){const root=isTr()?'tr.reg':'pe',list=isTr()?regPrio():prio();list.forEach(s=>{if(!get(root+'.'+s)?.st)setp(root+'.'+s,{...(get(root+'.'+s)||{}),st:'n'})})}
+else if(d.act==='peNorm'){const t=peNormText();if(!t)toast('相關系統都已在下方點選，沒有可帶入的內容');else if(!(S.peTxt||'').trim()||S.peTxt===t||confirm('要用正常 PE 文字取代目前已輸入的內容嗎？')){S.peTxt=t;toast('已帶入正常 PE 文字，請刪除未檢查的項目並修改異常處')}}
+ else if(d.act==='peSave'){const t=(S.peTxt||'').trim();if(!t){toast('請先在純文字 PE 輸入內容');return}const o=peTplGet();o[peTplMode()]=t;try{localStorage.setItem(PE_TPL_KEY,JSON.stringify(o))}catch(_){}toast('已存成我的正常 PE 範本（'+(isPd()?'小兒':'成人')+'）')}
+ else if(d.act==='peReset'){const o=peTplGet();delete o[peTplMode()];try{localStorage.setItem(PE_TPL_KEY,JSON.stringify(o))}catch(_){}toast('已改回系統預設')}
  else if(d.act==='oth'){if(S.oth[d.p]===undefined)S.oth[d.p]='';else delete S.oth[d.p];rebuild();update();if(S.oth[d.p]!==undefined)$('#form').querySelector(`input[data-oth="${d.p.replace(/["\\]/g,'\\$&')}"]`)?.focus();return}
  else if(d.act==='pack'){const n=applyPack(d.pk,+d.i);toast(Z('已套用「'+n+'」，請確認並修改','Applied "'+n+'". Please review and edit.'))}
  else if(d.act==='abcN'){applyAbc();toast(Z('已帶入常見正常值，請確認頸椎、eFAST 與 E','Typical normal values filled in. Please check C-spine, eFAST and E.'))}
@@ -2247,12 +2266,12 @@ function section(){const bg=S.pmh.length&&S.alg.length;
  if(isPd()){const p=S.pd,pr=prio(),peN=pr.filter(s=>S.pe[s]?.st).length,ex=uniExt().filter(e=>!GLBL.includes(e[0]));
   const hpiOk=S.hpi.on&&Object.keys(S.hpi.sym).length>=2&&ex.every(e=>S.hpi.ext[e[0]]);
   const bgN=((S.pmh.length||S.oth.pmh)?1:0)+(S.alg.length?1:0)+(p.ga?1:0)+(p.vax?1:0);
-  return {tri:(S.cc.length||S.oth.cc)&&p.age!==''?2:(S.cc.length?1:0),hpi:hpiOk?2:(S.hpi.on?1:0),bg:bgN===4?2:bgN?1:0,pe:peN===pr.length?2:peN?1:0,dx:S.dx.length?2:0}}
+  return {tri:(S.cc.length||S.oth.cc)&&p.age!==''?2:(S.cc.length?1:0),hpi:hpiOk?2:(S.hpi.on?1:0),bg:bgN===4?2:bgN?1:0,pe:peN===pr.length||(S.peTxt||'').trim()?2:peN?1:0,dx:S.dx.length?2:0}}
  if(isTr()){const t=S.tr,n=ABC_REQ.filter(k=>t.abc[k]).length,rp=regPrio(),r=rp.filter(k=>t.reg[k]?.st).length;
   return {tri:(t.time||t.when)&&t.moi.length?2:((t.time||t.when||t.moi.length)?1:0),abc:n===ABC_REQ.length?2:n?1:0,reg:r===rp.length?2:r?1:0,bg:bg&&t.teta?2:(S.pmh.length+S.alg.length?1:0),dx:t.dx.length?2:0}}
  const pr=prio(),peN=pr.filter(s=>S.pe[s]?.st).length,pain=uni('loc').length||uni('q').length,ex=uniExt().filter(e=>!GLBL.includes(e[0]));
  const hpiOk=S.hpi.on&&(!pain||S.hpi.nrs!=null)&&Object.keys(S.hpi.sym).length>=2&&ex.every(e=>S.hpi.ext[e[0]]);
- return {tri:S.cc.length||S.oth.cc?2:0,hpi:hpiOk?2:(S.hpi.on?1:0),bg:bg?2:(S.pmh.length+S.alg.length?1:0),pe:peN===pr.length?2:peN?1:0,dx:S.dx.length?2:0}}
+ return {tri:S.cc.length||S.oth.cc?2:0,hpi:hpiOk?2:(S.hpi.on?1:0),bg:bg?2:(S.pmh.length+S.alg.length?1:0),pe:peN===pr.length||(S.peTxt||'').trim()?2:peN?1:0,dx:S.dx.length?2:0}}
 
 /* ---------- 輸出 ---------- */
 const H=(L,t,b)=>L.push(`<h4>${esc(t)}</h4><p>${b?esc(LANG!=='zh'?b.split('\n').map(l=>/^\d/.test(l)?l:capFirst(l)).join('\n'):b):`<span class="empty">${Z('（未填）','(not filled)')}</span>`}</p>`);
@@ -2286,7 +2305,7 @@ function sectionsList(){const L=[],en=LANG!=='zh',cm_=en?', ':'、',JN=a=>a.map(
   if(S.ohca&&S.ohca.on)H(L,Z('OHCA 紀錄','OHCA record'),ohcaList());
   const soc=LL('soc',S.soc),pdl=isPd()?`\n${Zb('出生史：','Birth: ')}${vv(S.pd.ga)||'—'}\n${Zb('預防接種：','Immunizations: ')}${vv(S.pd.vax)||'—'}\n${Zb('發展：','Development: ')}${vv(S.pd.dev)||'—'}\n${Zb('飲食：','Feeding: ')}${vv(S.pd.feed)||'—'}\n${Zb('照顧環境：','Childcare: ')}${vv(S.pd.care)||'—'}`:'';
   H(L,Z('過去史 / 過敏','Past history / allergies'),bgTxt+(bgTxt&&isPd()?pdl+(S.surg?`\n${Zb('手術史：','Surgical history: ')}${S.surg}`:''):'')+(bgTxt&&!isPd()&&(soc.length||S.surg)?`\n${Zb('個人史：','Social history: ')}${JN(soc)||'—'}\n${Zb('手術史：','Surgical history: ')}${S.surg||'—'}`:''));
-  H(L,Z('理學檢查 PE','Physical exam (PE)'),Object.entries(S.pe).filter(x=>x[1].st).map(([s,e])=>`${vv(s)}${Zb('：',': ')}${e.st==='n'?Zb('正常','normal'):(JN(LL('pe.'+s+'.f',e.f))||Zb('異常（未註明）','abnormal (unspecified)'))}`).join('\n'));
+  H(L,Z('理學檢查 PE','Physical exam (PE)'),[...peSorted().filter(x=>x[1].st).map(([s,e])=>`${e.st==='a'?Zb('【異常】','[Abnormal] '):''}${vv(s)}${Zb('：',': ')}${e.st==='n'?Zb(peNormZh(s),PENORM[s]?PENORM[s][1]:'normal'):(JN(LL('pe.'+s+'.f',e.f))||Zb('異常（未註明）','abnormal (unspecified)'))}`),(S.peTxt||'').trim()].filter(Boolean).join('\n'));
  }else{const t=S.tr,a=t.abc,gcs=+t.gcs.e+ +t.gcs.v+ +t.gcs.m;
   if(pi().age!==''||pi().sex)H(L,Z('病人','Patient'),en?ptEn():ptZh());
   H(L,Z('主訴 CC','Chief complaint (CC)'),JN([...S.tri.cc0,...LL('tr.cc',t.cc)])+(tri?Zb('　',' · ')+tri:''));
@@ -2398,10 +2417,11 @@ function sectionsProse(){
   if(pd)['ga','vax','dev','feed','care'].forEach(k=>{if(p0(k))bg.push(PD_TXT[k][p0(k)]||sent(vv(p0(k))));const o=S.oth['pd.'+k];if(o)bg.push(sent(vv(o)))});
   if(S.surg)bg.push(`The surgical history includes ${vv(S.surg).replace(/[.。]$/,'')}.`);
   Hp(Z('過去史 / 過敏','Past history / allergies'),bg.join(' '));
-  const pe=Object.entries(S.pe).filter(x=>x[1].st||(x[1].n||[]).length).map(([sy,e])=>{const n=lcF(vv(sy)),ga=sy==='一般外觀',it=andJ(LL('pe.'+sy+'.f',e.f||[]).map(vv).map(lcF)),ng=andJ((e.n||[]).map(vv).map(lcF));
-   let s1=e.st==='n'?(ga?'General appearance is normal.':`The ${n} examination is normal.`):e.st==='a'?(ga?`General appearance shows ${it||'abnormal findings'}.`:`The ${n} examination shows ${it||'abnormal findings'}.`):'';
+  const pe=peSorted().filter(x=>x[1].st||(x[1].n||[]).length).map(([sy,e])=>{const n=lcF(vv(sy)),ga=sy==='一般外觀',it=andJ(LL('pe.'+sy+'.f',e.f||[]).map(vv).map(lcF)),ng=andJ((e.n||[]).map(vv).map(lcF));
+   let s1=e.st==='n'?(ga?`General appearance is normal${PENORM[sy]?' ('+PENORM[sy][1]+')':''}.`:`The ${n} examination is normal${PENORM[sy]?' ('+PENORM[sy][1]+')':''}.`):e.st==='a'?(ga?`General appearance shows ${it||'abnormal findings'}.`:`The ${n} examination shows ${it||'abnormal findings'}.`):'';
    if(ng)s1+=(s1?' ':'')+(e.st?`There is no ${ng}.`:(ga?`General appearance reveals no ${ng}.`:`The ${n} examination reveals no ${ng}.`));return s1});
   if(pe.length)pe[0]='On physical examination, '+lcF(pe[0]).replace(/^general appearance/,'the general appearance').replace(/^the the /,'the ');
+  if((S.peTxt||'').trim())pe.push(S.peTxt.trim().replace(/\n+/g,' '));
   Hp(Z('理學檢查 PE','Physical exam (PE)'),pe.join(' '));
  }else{
   const t=S.tr,a=t.abc,moi=LL('tr.moi',t.moi).map(vv);
@@ -2467,7 +2487,7 @@ function json(){const n=num;
   chief_complaint:S.cc.map((c,i)=>({text:c,icd10:TP[c]?.icd,primary:i===0,episode_count:S.cnt[c]!==undefined&&S.cnt[c]!==''?+S.cnt[c]:null})),
   hpi:{onset:{value:n(h.on),unit:h.unit,relative:'ago'},course:h.course,location:h.loc,laterality:h.side||null,pain_nrs:h.nrs,quality:h.q,
    symptoms_present:Object.keys(h.sym).filter(k=>h.sym[k]==1),symptoms_denied:Object.keys(h.sym).filter(k=>h.sym[k]==-1),extra:h.ext,free_text:h.note||null},
-  history:{tocc:{travel:S.tocc.t||null,occupation:S.tocc.o||null,contact:S.tocc.c||null,cluster:S.tocc.k||null},pmh:S.pmh,allergies:S.alg,social:S.soc,surgical:S.surg||null,...(isPd()?{birth_history:S.pd.ga||null,immunization:S.pd.vax||null,development:S.pd.dev||null,feeding:S.pd.feed||null,childcare:S.pd.care||null}:{})},physical_exam:reg(S.pe),...(S.ohca&&S.ohca.on?{ohca:ohcaJson()}:{}),diagnoses:dx,other_entries:oe()})}
+  history:{tocc:{travel:S.tocc.t||null,occupation:S.tocc.o||null,contact:S.tocc.c||null,cluster:S.tocc.k||null},pmh:S.pmh,allergies:S.alg,social:S.soc,surgical:S.surg||null,...(isPd()?{birth_history:S.pd.ga||null,immunization:S.pd.vax||null,development:S.pd.dev||null,feeding:S.pd.feed||null,childcare:S.pd.care||null}:{})},physical_exam:reg(S.pe),physical_exam_text:S.peTxt||null,...(S.ohca&&S.ohca.on?{ohca:ohcaJson()}:{}),diagnoses:dx,other_entries:oe()})}
  const t=S.tr,gcs=+t.gcs.e+ +t.gcs.v+ +t.gcs.m;
  return out({chart_type:'trauma',patient:{age:{value:n(pi().age),unit:pi().unit},sex:pi().sex||null},triage:{ttas_level:S.tri.lvl,arrival_mode:S.tri.mode},chief_complaints:[...S.tri.cc0,...t.cc],
   injury:{time:t.time||null,time_description:t.when||null,head_injury_screen:{present:Object.keys(t.hs||{}).filter(k=>t.hs[k]==1),denied:Object.keys(t.hs||{}).filter(k=>t.hs[k]==-1)},mechanisms:t.moi.map(m=>({type:m,details:t.det[m]||{},high_risk:Object.entries(MOI[m].hr).some(([l,vs])=>vs.includes((t.det[m]||{})[l]))})),loss_of_consciousness:t.loc||null,alcohol_drug:t.alc||null,prehospital:t.ems},

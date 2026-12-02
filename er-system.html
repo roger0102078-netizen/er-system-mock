@@ -762,6 +762,8 @@ body.dark *{scrollbar-color:#5f7565 #1c251f}
 body.dark .ophead{background:#3a3820;color:#e6dfa8}body.dark .ophead .btn{background:#4a4727;border-color:#66622f;color:#f3ecb8}
 body.dark .op .ord.bad{background:#4a1f22;color:#ffd6d2}body.dark .op .pri-ASAP{color:#ffa94d}body.dark .op .pri-STAT{color:#ff8a80}
 body.dark .cn .urg{color:#ff8a80}
+th.sth{cursor:pointer;user-select:none;white-space:nowrap}th.sth:hover{background:rgba(0,0,0,.08)}th.sth .sar{font-size:10px;margin-left:3px;opacity:.35}th.sth.on .sar{opacity:1;color:#b3261e}th.sth.on{text-decoration:underline}
+body.dark th.sth:hover{background:rgba(255,255,255,.1)}body.dark th.sth.on .sar{color:#ffd166}
 </style>
 
 </head>
@@ -1085,10 +1087,13 @@ const slotHtml=(p,k)=>{
   if(k==='轉'){const r=p.fl.ref===2;return `<span class="slot ref${r?' back':''}" title="${r?'轉診已回覆':'轉診中，尚未回覆'}">${r?'覆':'轉'}</span>`}
   if(k==='行'){const it=adminItems(p);return `<span class="adminc" title="${it.map(x=>x[1]).join('、')}">${it.slice(0,2).map(x=>`<i>${x[0]}</i>`).join('')}${it.length>2?`<i class="more">+${it.length-2}</i>`:''}</span>`}
   return `<span class="slot mci mci-${p.mci}" title="大量傷患：${p.mci}級">${p.mci}</span>`};
+const SORT_DIR={id:-1,lvl:1,bed:1,doc:1,stay:-1},SORT_TIP={id:['流水號小到大','流水號大到小（最新在上）'],lvl:['檢傷 1 級在上','檢傷 5 級在上'],bed:['床號由小到大','床號由大到小'],doc:['我的病人在上，其餘依醫師','我的病人在上，其餘醫師反序'],stay:['停留短到長','停留長到短']};
+const sortTh=(k,html)=>{const on=S.sort===k,d=S.dir||SORT_DIR[k];return `<th class="sth${on?' on':''}" data-sort="${k}" title="點一下依此欄排序，再點一下反向${on?'（目前：'+SORT_TIP[k][d>0?0:1]+'）':''}">${html}<span class="sar">${on?(d>0?'▲':'▼'):'↕'}</span></th>`};
 function filtered(){
   const q=S.q.trim().toLowerCase(),f=(v,k)=>!k||String(v).toLowerCase().includes(k.toLowerCase());
-  const cmp={id:(a,b)=>b.id.localeCompare(a.id),lvl:(a,b)=>a.lvl-b.lvl||a.arrive-b.arrive,bed:(a,b)=>a.bed.localeCompare(b.bed,'zh',{numeric:true}),
-    doc:(a,b)=>a.doc.localeCompare(b.doc,'zh')||a.lvl-b.lvl,stay:(a,b)=>a.arrive-b.arrive}[S.sort];
+  const d=S.dir||SORT_DIR[S.sort]||1,me=typeof ME==='undefined'?'':ME;const zi=p=>{const i=ZONES.findIndex(z=>z.k===p.zone);return i<0?99:i};
+  const cmp={id:(a,b)=>d*a.id.localeCompare(b.id),lvl:(a,b)=>d*(a.lvl-b.lvl)||a.arrive-b.arrive,bed:(a,b)=>d*(zi(a)-zi(b)||a.bed.localeCompare(b.bed,'en',{numeric:true})),
+    doc:(a,b)=>((b.doc===me)-(a.doc===me))||d*a.doc.localeCompare(b.doc,'zh')||a.lvl-b.lvl||a.arrive-b.arrive,stay:(a,b)=>d*(b.arrive-a.arrive)}[S.sort];
   return patients.filter(p=>(S.zone==='全部'||(S.zone==='大'?p.mci:p.zone===S.zone))&&(!q||(p.name+p.bed+p.cc+p.id+(p.mrn||'')).toLowerCase().includes(q))&&f(p.mrn||p.id,S.fId)&&f(p.id,S.fSeq)&&f(p.bed,S.fBed)&&[...S.sf].every(k=>slotOn(p,k)))
     .sort(S.zone==='大'?(a,b)=>MR[a.mci]-MR[b.mci]||(S.view==='card'?a.lvl-b.lvl||a.arrive-b.arrive:cmp(a,b)):S.view==='card'?(a,b)=>a.lvl-b.lvl||a.arrive-b.arrive:cmp);
 }
@@ -1147,7 +1152,7 @@ function renderList(){
         ${zp.length?`<div class="cards">${zp.map(card).join('')}</div>`:'<div class="lbl" style="padding:8px 2px">此區目前沒有病人</div>'}</section>`}).join('');
   }else{
     const stat=p=>critOpen(p)?`<b class="slot crit open" data-crit="${p.id}" title="危急值（點開看明細）">危</b>`:p.mci?`<b class="mci mci-${p.mci}">大${p.mci}</b>`:p.zone==='ICU待床'||p.dir==='等ICU'?'ICU':p.zone==='F'?'隔':/住院/.test(p.dir)?'住':p.lvl===1?'●':'';
-    $('#view').innerHTML=`<table class="emr"><thead><tr>${S.ho?'<th></th>':''}<th>流水號 <small>到院</small></th><th>床號</th>${LAYOUT==='B'?SLOTS.map(k=>`<th class="slh g${SLOT_GRP[k]}${k==='危'||k==='住'||k==='行'?' gs':''} ${S.sf.has(k)?'on':''}" data-sf="${k}" title="點一下只看有「${SLOT_NAME[k]}」的病人">${k==='行'?'行政':k}</th>`).join(''):'<th>狀態</th>'}<th>檢</th><th>主訴</th><th>姓名</th><th>性/齡</th><th>動向</th><th>停留</th><th>主責醫師</th><th>藥囑</th><th>處置</th><th>CT/MRI</th><th>X光</th><th>生化</th><th>鏡檢</th><th>血液</th><th>EKG</th></tr></thead><tbody>`+
+    $('#view').innerHTML=`<table class="emr"><thead><tr>${S.ho?'<th></th>':''}${sortTh('id','流水號 <small>到院</small>')}${sortTh('bed','床號')}${LAYOUT==='B'?SLOTS.map(k=>`<th class="slh g${SLOT_GRP[k]}${k==='危'||k==='住'||k==='行'?' gs':''} ${S.sf.has(k)?'on':''}" data-sf="${k}" title="點一下只看有「${SLOT_NAME[k]}」的病人">${k==='行'?'行政':k}</th>`).join(''):'<th>狀態</th>'}${sortTh('lvl','檢')}<th>主訴</th><th>姓名</th><th>性/齡</th><th>動向</th>${sortTh('stay','停留')}${sortTh('doc','主責醫師')}<th>藥囑</th><th>處置</th><th>CT/MRI</th><th>X光</th><th>生化</th><th>鏡檢</th><th>血液</th><th>EKG</th></tr></thead><tbody>`+
     L.map((p,i)=>(S.zone==='大'&&(i===0||L[i-1].mci!==p.mci)?`<tr class="grp t${p.mci}"><td colspan="${(S.ho?20:19)+(LAYOUT==='B'?SLOTS.length-1:0)}">大量傷患｜${p.mci}級（${L.filter(x=>x.mci===p.mci).length} 位）</td></tr>`:'')+`<tr class="${S.sel===p.id?'sel':''}" data-id="${p.id}">${S.ho?`<td>${ck(p).replace('class="ck"','')}</td>`:''}
       <td title="到院 ${new Date(p.arrive).toLocaleString('zh-TW',{hour12:false})}"><b>${p.id}</b> <small class="arr">${new Date(p.arrive).toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})}</small></td><td><b>${p.bed}</b></td>${LAYOUT==='B'?SLOTS.map(k=>`<td class="slc g${SLOT_GRP[k]}${k==='危'||k==='住'||k==='行'?' gs':''}">${slotHtml(p,k)}</td>`).join(''):`<td>${stat(p)}</td>`}<td><span class="tri l${p.lvl}">${p.lvl}</span></td><td class="l">${p.cc}</td><td class="nm">${p.name}</td><td>${p.sex}/${p.age}</td>
       ${LAYOUT==='B'&&p.adm>=0&&!activeCons(p).length?dirCell(p).replace(/<\/td>$/,`<small class="admst a${p.adm}">${ADM_STEPS[p.adm]}</small></td>`):dirCell(p)}<td class="stay ${stayCls(hrs(p))}" data-arr="${p.arrive}">${fmtH(hrs(p))}</td><td title="主責醫師">${p.doc}${hoMark(p)}</td>
@@ -3349,7 +3354,9 @@ document.addEventListener('click',e=>{
   if(dtd){openDir(dtd.closest('tr').dataset.id,e.clientX,e.clientY);return}
   closeDir();
   if(t.dataset.z){S.zone=t.dataset.z;renderChips();renderList();return}
-  if(t.dataset.sort){S.sort=t.dataset.sort;renderList();return}
+  {const sh=t.closest&&t.closest('[data-sort]');if(sh){const k=sh.dataset.sort;
+    if(sh.tagName==='TH'&&S.sort===k)S.dir=-(S.dir||SORT_DIR[k]);else if(S.sort!==k||sh.tagName!=='TH'){S.sort=k;S.dir=SORT_DIR[k]}
+    document.querySelectorAll('#sortRg input').forEach(i=>i.checked=i.dataset.sort===k);renderList();return}}
   if(t.closest('#viewSeg')&&t.dataset.v){
     S.view=t.dataset.v;
     document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
